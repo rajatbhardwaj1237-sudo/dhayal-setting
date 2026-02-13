@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be Mine? ✨</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb-One&family=Outfit:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --root-bg-light: #fff5f8;
+      --root-bg-dark: #1a1618;
+      --primary-pink: #ff85a1;
+      --primary-pink-hover: #ff6b8e;
+      --secondary-pastel: #ffe3ec;
+      --accent-blue: #a3d8f4;
+      --text-light: #5a4a4f;
+      --text-dark: #fceef2;
+      --card-bg-light: #ffffff;
+      --card-bg-dark: #2d2629;
+      --font-main: 'Outfit', sans-serif;
+      --font-accent: 'Cherry Bomb One', cursive;
+      --cursor-size: 20px;
+    }
+
+    [data-theme='dark'] {
+      --root-bg: var(--root-bg-dark);
+      --card-bg: var(--card-bg-dark);
+      --text-color: var(--text-dark);
+      --shadow-color: rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme='light'] {
+      --root-bg: var(--root-bg-light);
+      --card-bg: var(--card-bg-light);
+      --text-color: var(--text-light);
+      --shadow-color: rgba(255, 133, 161, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      cursor: none;
+      /* Custom cursor everywhere */
+    }
+
+    @media (max-width: 768px) {
+      * {
+        cursor: auto !important;
+      }
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--root-bg);
+      color: var(--text-color);
+      transition: background-color 0.5s ease, color 0.5s ease;
+      overflow-x: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #app {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Custom Cursor */
+    #custom-cursor {
+      position: fixed;
+      width: var(--cursor-size);
+      height: var(--cursor-size);
+      background: var(--primary-pink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: normal;
+      transition: transform 0.1s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    #cursor-follower {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      font-size: 24px;
+      transition: all 0.15s ease-out;
+    }
+
+    /* Navigation & UI */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--primary-pink);
+      color: var(--primary-pink);
+      cursor: pointer;
+      z-index: 1000;
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px var(--shadow-color);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    /* Page Transitions */
+    .page-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      min-height: 100vh;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.8s forwards ease-out;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Typography */
+    h1 {
+      font-family: var(--font-accent);
+      font-size: 3rem;
+      color: var(--primary-pink);
+      margin-bottom: 1.5rem;
+      text-shadow: 2px 2px 0px var(--secondary-pastel);
+    }
+
+    p {
+      font-size: 1.25rem;
+      line-height: 1.6;
+      max-width: 600px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 15px 35px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      /* Will be handled by custom cursor JS */
+      transition: all 0.3s ease;
+      margin: 10px;
+      font-family: var(--font-main);
+      box-shadow: 0 4px 15px var(--shadow-color);
+    }
+
+    .btn-primary {
+      background: var(--primary-pink);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-pink-hover);
+      transform: scale(1.05);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      border: 2px solid var(--primary-pink);
+      color: var(--primary-pink);
+    }
+
+    /* Floating Elements */
+    .floating-item {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+      animation: float 6s infinite ease-in-out;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-20px) rotate(10deg);
+      }
+    }
+
+    /* Responsiveness */
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      p {
+        font-size: 1.1rem;
+      }
+
+      .btn {
+        width: 80%;
+      }
+    }
+
+    /* Secret Gift */
+    #secret-gift {
+      position: fixed;
+      font-size: 3rem;
+      cursor: pointer;
+      z-index: 2000;
+      transition: all 0.2s ease;
+      display: none;
+    }
+
+    .secret-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 30px;
+      border: 4px dashed var(--primary-pink);
+      box-shadow: 0 0 50px var(--shadow-color);
+      z-index: 3000;
+      max-width: 90%;
+      text-align: center;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .secret-modal.active {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      display: none;
+      z-index: 2999;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="custom-cursor">🐰</div>
+  <div id="cursor-follower">✨</div>
+
+  <button class="theme-toggle" id="theme-btn" title="Toggle Dark Mode">🌙</button>
+
+  <div id="app"></div>
+
+  <script>
+    const pages = {
+      home: {
+        id: 'home',
+        title: 'Hello Ahana! ✨',
+        content: `<img src="ahana.jpeg" alt="Ahana" style="width: 200px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 20px;"><br>I have something really special to ask you, but first, I want to tell you a few things...`,
+        buttonText: 'What is it? 💖',
+        nextPage: 'lovely1',
+        emoji: '🌸'
+      },
+      lovely1: {
+        id: 'lovely1',
+        title: 'You are Pure Sunshine ☀️',
+        content: "Ahana, did you know that every time you smile, the whole world seems to light up just a little bit more?",
+        buttonText: 'Aww, keep going! 🥰',
+        nextPage: 'lovely2',
+        emoji: '⭐'
+      },
+      lovely2: {
+        id: 'lovely2',
+        title: 'Your Kindness Ahana... 🍬',
+        content: "The way you treat everyone with so much love and care is one of the many reasons why you're so incredible.",
+        buttonText: 'Really? 🥺',
+        nextPage: 'lovely3',
+        emoji: '🍭'
+      },
+      lovely3: {
+        id: 'lovely3',
+        title: 'You are One of a Kind 💎',
+        content: "There is nobody else in this universe who could ever replace the space you hold in my life, Ahana.",
+        buttonText: "That's so sweet... 💓",
+        nextPage: 'proposal',
+        emoji: '🦄'
+      },
+      proposal: {
+        id: 'proposal',
+        title: 'Will You Be Mine, Ahana? 💍',
+        content: "I've been thinking about this for a while... Will you give me the honor of being yours forever?",
+        buttonText: 'YES! 💖',
+        nextPage: 'success',
+        emoji: '💝'
+      },
+      success: {
+        id: 'success',
+        title: 'YAYYY AHANA! 🎉',
+        content: "You've made me the happiest person ever! I promise to love you more and more every single day. 💖",
+        buttonText: 'Together Forever! ♾️',
+        nextPage: 'home',
+        emoji: '🎊'
+      }
+    };
+
+    let currentPage = 'home';
+    let yesButtonScale = 1;
+    let giftFound = false;
+
+    const app = document.querySelector('#app');
+    const customCursor = document.querySelector('#custom-cursor');
+    const cursorFollower = document.querySelector('#cursor-follower');
+    const themeBtn = document.querySelector('#theme-btn');
+
+    // Create Secret Elements
+    const secretGift = document.createElement('div');
+    secretGift.id = 'secret-gift';
+    secretGift.textContent = '🎁';
+    document.body.appendChild(secretGift);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    document.body.appendChild(overlay);
+
+    const modal = document.createElement('div');
+    modal.className = 'secret-modal';
+    modal.innerHTML = `
+    <h2 style="font-family: var(--font-accent); color: var(--primary-pink); margin-bottom: 1rem;">A Secret for Ahana 🤫</h2>
+    <p style="font-size: 1.4rem;">I love you the most, Ahana! You are the best gift I have in my life. 💖✨</p>
+    <button class="btn btn-primary" id="close-modal" style="margin-top: 1.5rem;">My Heart! 🥹</button>
+`;
+    document.body.appendChild(modal);
+
+    function init() {
+      renderPage(currentPage);
+      setupTheme();
+      setupCursor();
+      setupSecretLogic();
+    }
+
+    function setupSecretLogic() {
+      const runawayGift = () => {
+        if (giftFound) return;
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 100);
+        secretGift.style.left = x + 'px';
+        secretGift.style.top = y + 'px';
+      };
+
+      secretGift.addEventListener('mouseover', runawayGift);
+      secretGift.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        runawayGift();
+      });
+
+      secretGift.addEventListener('click', () => {
+        giftFound = true;
+        secretGift.style.display = 'none';
+        overlay.style.display = 'block';
+        modal.classList.add('active');
+      });
+
+      document.querySelector('#close-modal')?.addEventListener('click', () => {
+        modal.classList.remove('active');
+        overlay.style.display = 'none';
+      });
+    }
+
+    function setupTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      themeBtn.textContent = savedTheme === 'light' ? '🌙' : '☀️';
+
+      themeBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        themeBtn.textContent = newTheme === 'light' ? '🌙' : '☀️';
+        localStorage.setItem('theme', newTheme);
+      });
+    }
+
+    function setupCursor() {
+      if (window.matchMedia("(max-width: 768px)").matches) {
+        customCursor.style.display = 'none';
+        cursorFollower.style.display = 'none';
+        return;
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        customCursor.style.left = e.clientX + 'px';
+        customCursor.style.top = e.clientY + 'px';
+
+        // Slight delay for follower
+        setTimeout(() => {
+          cursorFollower.style.left = (e.clientX + 15) + 'px';
+          cursorFollower.style.top = (e.clientY + 15) + 'px';
+        }, 50);
+      });
+
+      document.addEventListener('mousedown', () => {
+        customCursor.style.transform = 'scale(0.8)';
+      });
+
+      document.addEventListener('mouseup', () => {
+        customCursor.style.transform = 'scale(1)';
+      });
+    }
+
+    function updateGiftVisibility(pageId) {
+      if (pageId === 'lovely3' && !giftFound) {
+        secretGift.style.display = 'block';
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 100);
+        secretGift.style.left = x + 'px';
+        secretGift.style.top = y + 'px';
+      } else {
+        secretGift.style.display = 'none';
+      }
+    }
+
+    function renderPage(pageId) {
+      const page = pages[pageId];
+      currentPage = pageId;
+      updateGiftVisibility(pageId);
+
+      app.innerHTML = `
+    <div class="page-container" id="page-content">
+      <div style="font-size: 5rem; margin-bottom: 1rem;">${page.emoji}</div>
+      <h1>${page.title}</h1>
+      <p>${page.content}</p>
+      <div class="btn-group" id="btn-group">
+        <button class="btn btn-primary" id="main-btn">${page.buttonText}</button>
+      </div>
+    </div>
+  `;
+
+      const mainBtn = document.querySelector('#main-btn');
+
+      if (pageId === 'proposal') {
+        addNoButton();
+      }
+
+      mainBtn.addEventListener('click', () => {
+        if (page.nextPage) {
+          renderPage(page.nextPage);
+        }
+      });
+
+      addFloatingElements();
+    }
+
+    function addNoButton() {
+      const btnGroup = document.querySelector('#btn-group');
+      const noBtn = document.createElement('button');
+      noBtn.className = 'btn btn-secondary';
+      noBtn.id = 'no-btn';
+      noBtn.textContent = 'No... 😢';
+      btnGroup.appendChild(noBtn);
+
+      const runaway = () => {
+        const x = Math.random() * (window.innerWidth - 150);
+        const y = Math.random() * (window.innerHeight - 100);
+
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = x + 'px';
+        noBtn.style.top = y + 'px';
+        noBtn.style.zIndex = '1000';
+
+        yesButtonScale += 0.2;
+        const mainBtn = document.querySelector('#main-btn');
+        mainBtn.style.transform = `scale(${yesButtonScale})`;
+
+        const excuses = ["No? Really?", "Missed me!", "Try harder!", "Nope!", "You sure?", "Think again!", "YES is better!"];
+        noBtn.textContent = excuses[Math.floor(Math.random() * excuses.length)];
+      };
+
+      noBtn.addEventListener('mouseover', runaway);
+      noBtn.addEventListener('click', runaway);
+      noBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        runaway();
+      });
+    }
+
+    function addFloatingElements() {
+      const symbols = ['💖', '✨', '🌸', '🧸', '🍭', '⭐'];
+      for (let i = 0; i < 10; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-item';
+        span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.top = Math.random() * 100 + 'vh';
+        span.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        span.style.animationDelay = (Math.random() * 5) + 's';
+        document.body.appendChild(span);
+      }
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
